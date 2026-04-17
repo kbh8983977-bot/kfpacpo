@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>☕ 커피값의 주인공은? ☕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #14141e;
+      --border: #2a2a3e;
+      --gold: #f5c842;
+      --gold2: #e8a800;
+      --red: #ff4757;
+      --green: #2ed573;
+      --blue: #3742fa;
+      --purple: #a29bfe;
+      --text: #eaeaf0;
+      --muted: #6c6c8a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(245,200,66,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 90%, rgba(255,71,87,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 60% 40%, rgba(46,213,115,0.05) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* HEADER */
+    .header {
+      text-align: center;
+      padding: 40px 0 30px;
+    }
+    .header-emoji {
+      font-size: 3.5rem;
+      display: block;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .header h1 {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: clamp(2rem, 7vw, 3.5rem);
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--gold), #ff9f43, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 10px 0 6px;
+      animation: shimmer 3s linear infinite;
+      background-size: 200% 100%;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+
+    /* COUNTDOWN */
+    .countdown-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .countdown-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    .countdown-unit {
+      background: rgba(245,200,66,0.1);
+      border: 1px solid rgba(245,200,66,0.25);
+      border-radius: 10px;
+      padding: 12px 16px;
+      min-width: 70px;
+    }
+    .countdown-num {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 2rem;
+      color: var(--gold);
+      line-height: 1;
+      display: block;
+    }
+    .countdown-unit span:last-child {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .progress-bar-wrap {
+      margin-top: 14px;
+      background: var(--border);
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold2), var(--gold));
+      border-radius: 99px;
+      transition: width 1s ease;
+    }
+    .progress-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* WINNER / LOSER BANNER */
+    .spotlight {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .spotlight-card {
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .spotlight-card.winner {
+      background: linear-gradient(135deg, rgba(245,200,66,0.15), rgba(232,168,0,0.08));
+      border: 1.5px solid rgba(245,200,66,0.4);
+    }
+    .spotlight-card.loser {
+      background: linear-gradient(135deg, rgba(255,71,87,0.15), rgba(200,0,20,0.08));
+      border: 1.5px solid rgba(255,71,87,0.4);
+    }
+    .spotlight-crown {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .spotlight-title {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .spotlight-name {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+    .winner .spotlight-name { color: var(--gold); }
+    .loser .spotlight-name { color: var(--red); }
+    .spotlight-return {
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+    .winner .spotlight-return { color: var(--green); }
+    .loser .spotlight-return { color: var(--red); }
+    .spotlight-stock {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* RANK CARDS */
+    .section-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .rank-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.2s;
+    }
+    .rank-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245,200,66,0.3);
+    }
+    .rank-card.rank-1 { border-color: rgba(245,200,66,0.5); background: linear-gradient(135deg, rgba(245,200,66,0.07), var(--card)); }
+    .rank-card.rank-2 { border-color: rgba(192,192,192,0.3); }
+    .rank-card.rank-3 { border-color: rgba(205,127,50,0.3); }
+
+    .rank-num {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.8rem;
+      min-width: 40px;
+      text-align: center;
+      line-height: 1;
+    }
+    .rank-1 .rank-num { color: var(--gold); }
+    .rank-2 .rank-num { color: #b0b0b0; }
+    .rank-3 .rank-num { color: #cd7f32; }
+
+    .rank-info { flex: 1; }
+    .rank-person {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    .rank-stock {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .rank-prices {
+      text-align: right;
+    }
+    .rank-return {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+    .rank-return.positive { color: var(--green); }
+    .rank-return.negative { color: var(--red); }
+    .rank-return.zero { color: var(--muted); }
+    .rank-price-detail {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .rank-badge {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      font-size: 1.2rem;
+    }
+
+    /* CHART SECTION */
+    .chart-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .chart-section h3 {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    canvas {
+      width: 100% !important;
+    }
+
+    /* DETAIL TABLE */
+    .detail-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .detail-section h3 {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .detail-table th {
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(42,42,62,0.5);
+      vertical-align: middle;
+    }
+    .detail-table tr:last-child td { border-bottom: none; }
+    .detail-table .name-cell { font-weight: 700; }
+    .detail-table .positive { color: var(--green); font-weight: 700; }
+    .detail-table .negative { color: var(--red); font-weight: 700; }
+
+    /* STATUS BAR */
+    .status-bar {
+      text-align: center;
+      padding: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* Loading state */
+    .loading-text {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.85rem;
+    }
+    .skeleton {
+      background: linear-gradient(90deg, var(--border) 25%, rgba(60,60,80,0.5) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: skeleton-load 1.5s infinite;
+      border-radius: 4px;
+      height: 1em;
+    }
+    @keyframes skeleton-load {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (max-width: 480px) {
+      .spotlight { grid-template-columns: 1fr; }
+      .countdown-num { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="header-emoji">☕</span>
+    <h1>커피값의 주인공은?</h1>
+    <p>기준가: 2026년 4월 16일 종가 &nbsp;|&nbsp; 결전일: 2026년 5월 15일 종가 &nbsp;|&nbsp; BTC는 UTC 00:00 일봉 기준</p>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div class="countdown-section">
+    <div class="countdown-label">⏳ 결전까지 남은 시간</div>
+    <div class="countdown-grid">
+      <div class="countdown-unit">
+        <span class="countdown-num" id="cd-days">--</span>
+        <span>일</span>
+      </div>
+      <div class="countdown-unit">
+        <span class="countdown-num" id="cd-hours">--</span>
+        <span>시간</span>
+      </div>
+      <div class="countdown-unit">
+        <span class="countdown-num" id="cd-mins">--</span>
+        <span>분</span>
+      </div>
+      <div class="countdown-unit">
+        <span class="countdown-num" id="cd-secs">--</span>
+        <span>초</span>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">진행률 계산 중...</div>
+  </div>
+
+  <!-- SPOTLIGHT -->
+  <div class="spotlight" id="spotlight">
+    <div class="spotlight-card winner">
+      <span class="spotlight-crown">👑</span>
+      <div class="spotlight-title">현재 1등 (🐐 주식 GOAT)</div>
+      <div class="spotlight-name" id="winner-name"><span class="skeleton" style="width:80px;display:inline-block">&nbsp;</span></div>
+      <div class="spotlight-return" id="winner-return">--%</div>
+      <div class="spotlight-stock" id="winner-stock">-</div>
+    </div>
+    <div class="spotlight-card loser">
+      <span class="spotlight-crown">💀</span>
+      <div class="spotlight-title">현재 꼴지 (커피값 준비하십쇼 ☕)</div>
+      <div class="spotlight-name" id="loser-name"><span class="skeleton" style="width:80px;display:inline-block">&nbsp;</span></div>
+      <div class="spotlight-return" id="loser-return">--%</div>
+      <div class="spotlight-stock" id="loser-stock">-</div>
+    </div>
+  </div>
+
+  <!-- RANK LIST -->
+  <div class="section-label">📊 현재 수익률 순위</div>
+  <div class="rank-list" id="rank-list">
+    <div class="rank-card">
+      <div class="rank-num">-</div>
+      <div class="rank-info"><div class="rank-person loading-text">데이터 불러오는 중...</div></div>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="chart-section">
+    <h3>📈 수익률 비교</h3>
+    <canvas id="returnChart" height="200"></canvas>
+  </div>
+
+  <!-- DETAIL TABLE -->
+  <div class="detail-section">
+    <h3>📌 종목 상세 정보</h3>
+    <table class="detail-table">
+      <thead>
+        <tr>
+          <th>참가자</th>
+          <th>종목</th>
+          <th>기준가 (4/16)</th>
+          <th>현재가</th>
+          <th>수익률</th>
+        </tr>
+      </thead>
+      <tbody id="detail-tbody">
+        <tr><td colspan="5" style="color:var(--muted);text-align:center;padding:20px;">데이터 로딩 중... 🔄</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-bar">
+    <span class="status-dot"></span>
+    <span id="status-text">데이터 수신 중...</span>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ============================================================
+//  CONFIG
+// ============================================================
+const PLAYERS = [
+  { name: '화진',  ticker: '069960.KS',  stockName: '현대백화점',       emoji: '🏬', type: 'stock' },
+  { name: '선범',  ticker: '0051G0.KS',  stockName: 'SOL미국원자력SMR', emoji: '⚛️', type: 'stock' },
+  { name: '민재',  ticker: '012450.KS',  stockName: '한화에어로스페이스', emoji: '🚀', type: 'stock' },
+  { name: '병호',  ticker: 'BTC-USD',    stockName: '비트코인 (BTC)',    emoji: '₿',  type: 'crypto' },
+];
+
+const BASE_DATE     = new Date('2026-04-16T00:00:00+09:00'); // KST 기준 4/16
+const END_DATE      = new Date('2026-05-15T15:30:00+09:00'); // KST 기준 5/15 장 마감
+const CONTEST_START = new Date('2026-04-16T15:30:00+09:00'); // KST 기준 4/16 장 마감
+
+const PROXY = 'https://api.allorigins.win/raw?url=';
+const CORS_PROXY2 = 'https://corsproxy.io/?';
+
+// ============================================================
+//  COUNTDOWN
+// ============================================================
+function updateCountdown() {
+  const now = new Date();
+  const diff = END_DATE - now;
+
+  if (diff <= 0) {
+    document.getElementById('cd-days').textContent = '00';
+    document.getElementById('cd-hours').textContent = '00';
+    document.getElementById('cd-mins').textContent = '00';
+    document.getElementById('cd-secs').textContent = '00';
+    document.getElementById('progress-label').textContent = '🎉 결전일이 지났습니다!';
+    document.getElementById('progress-fill').style.width = '100%';
+    return;
+  }
+
+  const days  = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins  = Math.floor((diff % 3600000)  / 60000);
+  const secs  = Math.floor((diff % 60000)    / 1000);
+
+  document.getElementById('cd-days').textContent  = String(days).padStart(2, '0');
+  document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('cd-mins').textContent  = String(mins).padStart(2, '0');
+  document.getElementById('cd-secs').textContent  = String(secs).padStart(2, '0');
+
+  const total    = END_DATE - CONTEST_START;
+  const elapsed  = now - CONTEST_START;
+  const pct      = Math.max(0, Math.min(100, (elapsed / total) * 100));
+  document.getElementById('progress-fill').style.width = pct.toFixed(1) + '%';
+  document.getElementById('progress-label').textContent =
+    `진행률 ${pct.toFixed(1)}% (${days}일 ${hours}시간 남음)`;
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+// ============================================================
+//  FETCH STOCK / CRYPTO DATA
+// ============================================================
+async function fetchYahoo(ticker) {
+  const baseTs = Math.floor(new Date('2026-04-01').getTime() / 1000);
+  const endTs  = Math.floor(new Date('2026-06-01').getTime() / 1000);
+  const url    = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&period1=${baseTs}&period2=${endTs}`;
+
+  const proxies = [
+    PROXY + encodeURIComponent(url),
+    CORS_PROXY2 + encodeURIComponent(url),
+  ];
+
+  for (let i = 0; i < proxies.length; i++) {
+    try {
+      const resp = await fetch(proxies[i], { signal: AbortSignal.timeout(8000) });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      const result = data?.chart?.result?.[0];
+      if (!result) continue;
+      return result;
+    } catch (e) {
+      console.warn(`Proxy ${i} failed for ${ticker}:`, e.message);
+    }
+  }
+  return null;
+}
+
+async function fetchCoinGecko() {
+  // Fetch BTC daily OHLC from CoinGecko (free API, no key needed)
+  // /coins/{id}/ohlc?vs_currency=usd&days=60 returns [timestamp, open, high, low, close]
+  const url = 'https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=60';
+  const proxies = [
+    PROXY + encodeURIComponent(url),
+    CORS_PROXY2 + encodeURIComponent(url),
+    url, // try direct last
+  ];
+  for (const p of proxies) {
+    try {
+      const resp = await fetch(p, { signal: AbortSignal.timeout(8000) });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      if (!Array.isArray(data) || data.length === 0) continue;
+      // Convert to Yahoo-like result format for unified processing
+      const timestamps = data.map(d => Math.floor(d[0] / 1000));
+      const closes     = data.map(d => d[4]);
+      return {
+        timestamp: timestamps,
+        indicators: { quote: [{ close: closes }] },
+        _isCrypto: true,
+      };
+    } catch (e) {
+      console.warn('CoinGecko fetch failed:', e.message);
+    }
+  }
+  return null;
+}
+
+async function fetchPlayerData(player) {
+  if (player.type === 'crypto') {
+    // Try Yahoo Finance first (BTC-USD works there), fallback to CoinGecko
+    const yahooResult = await fetchYahoo(player.ticker);
+    if (yahooResult) return yahooResult;
+    return fetchCoinGecko();
+  }
+  return fetchYahoo(player.ticker);
+}
+
+function getBasePrice(result, isCrypto) {
+  if (!result) return null;
+  const ts      = result.timestamp;
+  const closes  = result.indicators?.quote?.[0]?.close;
+  if (!ts || !closes) return null;
+
+  const targetDate = '2026-04-16';
+
+  if (isCrypto) {
+    // CoinGecko/Yahoo BTC: daily close stamped at UTC 00:00
+    // Find the candle whose UTC date == April 16
+    for (let i = 0; i < ts.length; i++) {
+      const d = new Date(ts[i] * 1000);
+      const dateStr = d.toISOString().slice(0, 10);
+      if (dateStr === targetDate && closes[i] !== null) return closes[i];
+    }
+  }
+
+  // For KRX stocks: market close is ~06:30 UTC = 15:30 KST
+  for (let i = 0; i < ts.length; i++) {
+    const d = new Date(ts[i] * 1000);
+    const kst = new Date(d.getTime() + 9 * 3600 * 1000);
+    const dateStr = kst.toISOString().slice(0, 10);
+    if (dateStr === targetDate && closes[i] !== null) return closes[i];
+  }
+
+  // fallback: last close on or before April 16
+  const cutoff = new Date('2026-04-16T23:59:59+09:00').getTime() / 1000;
+  let fallback = null;
+  for (let i = 0; i < ts.length; i++) {
+    if (ts[i] <= cutoff && closes[i] !== null) fallback = closes[i];
+  }
+  return fallback;
+}
+
+function getLatestPrice(result) {
+  if (!result) return null;
+  const closes = result.indicators?.quote?.[0]?.close;
+  if (!closes) return null;
+  for (let i = closes.length - 1; i >= 0; i--) {
+    if (closes[i] !== null && closes[i] !== undefined) return closes[i];
+  }
+  return null;
+}
+
+function getHistoricalReturns(result, basePrice, isCrypto) {
+  if (!result || !basePrice) return [];
+  const ts     = result.timestamp;
+  const closes = result.indicators?.quote?.[0]?.close;
+  const cutoff = new Date('2026-04-15T23:59:59Z').getTime() / 1000;
+  const out    = [];
+  for (let i = 0; i < ts.length; i++) {
+    if (ts[i] >= cutoff && closes[i] !== null && closes[i] !== undefined) {
+      let dateStr;
+      if (isCrypto) {
+        dateStr = new Date(ts[i] * 1000).toISOString().slice(0, 10);
+      } else {
+        const kst = new Date((ts[i] + 9 * 3600) * 1000);
+        dateStr = kst.toISOString().slice(0, 10);
+      }
+      out.push({
+        date: dateStr,
+        ret:  ((closes[i] - basePrice) / basePrice) * 100,
+      });
+    }
+  }
+  return out;
+}
+
+// ============================================================
+//  CHART
+// ============================================================
+let chartInstance = null;
+
+function renderChart(playersData) {
+  const ctx = document.getElementById('returnChart').getContext('2d');
+  
+  // Gather all unique dates
+  const dateSet = new Set();
+  playersData.forEach(p => p.history.forEach(h => dateSet.add(h.date)));
+  const dates = [...dateSet].sort();
+
+  const colors = ['#f5c842', '#2ed573', '#ff4757', '#a29bfe'];
+  const datasets = playersData.map((p, i) => {
+    const retMap = {};
+    p.history.forEach(h => retMap[h.date] = h.ret);
+    return {
+      label: `${p.name} (${p.stockName})`,
+      data: dates.map(d => retMap[d] !== undefined ? retMap[d] : null),
+      borderColor: colors[i],
+      backgroundColor: colors[i] + '22',
+      tension: 0.3,
+      pointRadius: 4,
+      pointHoverRadius: 6,
+      fill: false,
+      spanGaps: true,
+    };
+  });
+
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels: dates, datasets },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          labels: { color: '#9090b0', font: { family: 'Noto Sans KR' } }
+        },
+        tooltip: {
+          backgroundColor: '#14141e',
+          borderColor: '#2a2a3e',
+          borderWidth: 1,
+          titleColor: '#eaeaf0',
+          bodyColor: '#9090b0',
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toFixed(2) + '%' : 'N/A'}`,
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#6c6c8a', font: { size: 11 } },
+          grid:  { color: 'rgba(42,42,62,0.6)' },
+        },
+        y: {
+          ticks: {
+            color: '#6c6c8a',
+            font: { size: 11 },
+            callback: v => v.toFixed(1) + '%'
+          },
+          grid: { color: 'rgba(42,42,62,0.6)' },
+        }
+      }
+    }
+  });
+}
+
+// ============================================================
+//  RENDER UI
+// ============================================================
+const RANK_MEDALS = ['🥇', '🥈', '🥉'];
+
+function fmtPrice(p) {
+  if (p.currentPrice === null) return '--';
+  if (p.isCrypto) return '$' + p.currentPrice.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  return p.currentPrice.toLocaleString() + '원';
+}
+function fmtBase(p) {
+  if (p.basePrice === null) return '--';
+  if (p.isCrypto) return '$' + p.basePrice.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  return p.basePrice.toLocaleString() + '원';
+}
+
+function renderRankList(sorted) {
+  const list = document.getElementById('rank-list');
+  list.innerHTML = '';
+
+  sorted.forEach((p, idx) => {
+    const ret = p.returnPct;
+    const retClass = ret > 0 ? 'positive' : ret < 0 ? 'negative' : 'zero';
+    const retSign  = ret > 0 ? '+' : '';
+    const retStr   = ret !== null ? `${retSign}${ret.toFixed(2)}%` : '--';
+
+    const card = document.createElement('div');
+    card.className = `rank-card rank-${idx + 1}`;
+    card.innerHTML = `
+      <div class="rank-num">${idx + 1}</div>
+      <div class="rank-info">
+        <div class="rank-person">${p.emoji} ${p.name}</div>
+        <div class="rank-stock">${p.stockName}</div>
+      </div>
+      <div class="rank-prices">
+        <div class="rank-return ${retClass}">${retStr}</div>
+        <div class="rank-price-detail">
+          기준 ${fmtBase(p)} → 현재 ${fmtPrice(p)}
+        </div>
+      </div>
+      <div class="rank-badge">${RANK_MEDALS[idx] || ''}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function renderSpotlight(sorted) {
+  const winner = sorted[0];
+  const loser  = sorted[sorted.length - 1];
+
+  const fmtRet = (p) => {
+    if (p.returnPct === null) return '--%';
+    const sign = p.returnPct >= 0 ? '+' : '';
+    return `${sign}${p.returnPct.toFixed(2)}%`;
+  };
+
+  document.getElementById('winner-name').textContent  = `${winner.emoji} ${winner.name}`;
+  document.getElementById('winner-return').textContent = fmtRet(winner);
+  document.getElementById('winner-stock').textContent  = winner.stockName;
+
+  document.getElementById('loser-name').textContent   = `${loser.emoji} ${loser.name}`;
+  document.getElementById('loser-return').textContent  = fmtRet(loser);
+  document.getElementById('loser-stock').textContent   = loser.stockName;
+}
+
+function renderDetailTable(sorted) {
+  const tbody = document.getElementById('detail-tbody');
+  tbody.innerHTML = '';
+  sorted.forEach(p => {
+    const ret     = p.returnPct;
+    const cls     = ret > 0 ? 'positive' : ret < 0 ? 'negative' : '';
+    const retStr  = ret !== null ? `${ret >= 0 ? '+' : ''}${ret.toFixed(2)}%` : '--';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="name-cell">${p.emoji} ${p.name}</td>
+      <td>${p.stockName}</td>
+      <td>${fmtBase(p)}</td>
+      <td>${fmtPrice(p)}</td>
+      <td class="${cls}">${retStr}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
+//  MAIN
+// ============================================================
+async function main() {
+  document.getElementById('status-text').textContent = '야후 파이낸스 / 코인게코에서 데이터 수신 중... 🔄';
+
+  const results = await Promise.all(
+    PLAYERS.map(p => fetchPlayerData(p))
+  );
+
+  const playersData = PLAYERS.map((p, i) => {
+    const result       = results[i];
+    const isCrypto     = p.type === 'crypto';
+    const basePrice    = getBasePrice(result, isCrypto);
+    const currentPrice = getLatestPrice(result);
+    const returnPct    = (basePrice && currentPrice)
+      ? ((currentPrice - basePrice) / basePrice) * 100
+      : null;
+    const history = getHistoricalReturns(result, basePrice, isCrypto);
+
+    return { ...p, basePrice, currentPrice, returnPct, history, isCrypto };
+  });
+
+  // Sort by returnPct descending (null goes last)
+  const sorted = [...playersData].sort((a, b) => {
+    if (a.returnPct === null && b.returnPct === null) return 0;
+    if (a.returnPct === null) return 1;
+    if (b.returnPct === null) return -1;
+    return b.returnPct - a.returnPct;
+  });
+
+  renderSpotlight(sorted);
+  renderRankList(sorted);
+  renderDetailTable(sorted);
+  renderChart(sorted);
+
+  const now = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+  document.getElementById('status-text').textContent = `마지막 업데이트: ${now} (KST)`;
+
+  // Auto-refresh every 5 minutes
+  setTimeout(main, 5 * 60 * 1000);
+}
+
+main().catch(err => {
+  console.error(err);
+  document.getElementById('status-text').textContent = '⚠️ 데이터 로드 실패. 잠시 후 새로고침 해주세요.';
+});
+</script>
+</body>
+</html>
